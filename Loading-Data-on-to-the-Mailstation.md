@@ -18,17 +18,17 @@ Table of Contents
 
 
 # Disclaimer
-While much of this has been tested and proven working; it is always possible to cause irreparable damage (or at least not easy to repair damage) to your Mailstation. Use this process at your own risk. Note that as stated elsewhere, none of this applies to Mivo 350 as it is a different processor.
+While much of this has been tested and proven working; it is always possible to cause irreparable damage (or at least not easy to repair damage) to your Mailstation. Use this process at your own risk. Note that as stated elsewhere, none of this applies to Mivo 350 as it uses a different processor.
 
 
 # Process
-This process uses a [Mailstation App](Mailstation-Apps) to enable downloading data to the Mailstation. Using the `Loader` app, it is possible to download new programs in to RAM and run them directly on Mailstation hardware. The `Loader` app utilizes internal functions in the Mailstation [codeflash](codeflash) to transfer data via the parallel port from a host PC.
+This process uses a [Mailstation App](Mailstation-Apps) to enable downloading data to the Mailstation. Using the `Loader` app, it is possible to download programs in to RAM and run them directly on Mailstation hardware. The `Loader` app utilizes internal functions in the Mailstation [codeflash](codeflash) to transfer data via the parallel port from a host PC. This allows for easy of use and testing new applications without a large concern over bricking the device or wearing out the flash media.
 
 Much of this was pioneered by a couple of individuals from the OG Yahoo! group. Special thanks to FyberOptic and CyranoJones.
 
-Data can be transferred to and from the Mailstation via the parallel port when connected to a host PC. A LapLink cable (also known as a "null-printer" cable) is used to link the Mailstation to a host PC. Note that in most cases, a DB-25 null-modem cable **WILL NOT** be compatible. These are DB-25 serial null-modem cables and do not connect the pins needed.
+Data can be transferred to and from the Mailstation via the parallel port when connected to a host PC. A LapLink cable (also known as a "null-printer" cable) is used to link the Mailstation to a host PC. Note that in most cases, a DB-25 null-modem cable **WILL NOT** be compatible. These are DB-25 serial null-modem cables and do not connect the pins needed for full parallel port connection.
 
-Data is then transferred via the use of helper functions in the Mailstation [codeflash](codeflash). The LapLink cable allows for full-duplex communication with handshaking. This leaves a 3-bit data link in either direction, these are lovingly called `tribbles` of data.
+Data is then transferred via the use of helper functions in the Mailstation [codeflash](codeflash). The LapLink cable allows for full-duplex communication with handshaking. This leaves a 3-bit data link in either direction, these are lovingly called "tribbles" of data.
 
 
 ## LapLink Cable
@@ -38,7 +38,9 @@ A more difficult issue in this day, is finding a compatible parallel port on a P
 
 LapLink / null-printer pinout:
 
-_(Note: It is unknown if pins 1, 15, 16, and 17 are needed on either end of the cable. Different LapLink cables pin these out differently, and the Mailstation has been observed to function with these not connected. But keep this information in mind when troubleshooting issues.)_
+_(Note: It is unknown if pins 1, 15, 16, and 17 are needed on either end of the cable. Different LapLink cables pin these out differently, and the Mailstation has been observed to function with these not connected. Keep this information in mind when troubleshooting issues.)_
+
+_(Note: Be sure that the shell of the PC side of the LapLink cable is properly connected to PC ground. It has been observed that some Mailstation units expect the common ground to come through the shell and not any particular pin on the parallel port which can result in unstable or nonexistent data transfer.)_
 
 | DB-25 | DB-25 |
 |-------|-------|
@@ -81,16 +83,20 @@ Accessing the diagnostic menu is accomplished by holding one of the following ke
 * `Function+Shift+t` Most common on Mivo 100s
 * `Function+d` Observed on some Mivo 150 models
 * `Function+Shift+Size` Observed on some Mivo 250 models
+* `Function+Size+t` Unknown model use
+* `Function+q+a` then type (or hold maybe?) `qa781206`
 
 The diagnostic menu looks similar to the following:
-ADD PHOTO
+
+[[images/ms-diag-menu.png]]
 
 
 ### Entering the Hex Viewer
 Once in the diagnostic menu, press `Shift+F5` to enter the hex viewer. The F5 key is the right-most rectangular key just under the LCD. The left-most key is known as F1. Pressing the `Back` key at any time will go back to the main diagnostic menu.
 
 The hex viewer looks similar to the following:
-ADD PHOTO
+
+[[images/ms-hex-viewer.png]]
 
 Pressing `h` will bring up a very brief help menu.
 
@@ -99,22 +105,26 @@ Pressing `h` will bring up a very brief help menu.
 Normally, this is just a hex viewer, allowing one to view contents of the [dataflash](dataflash). However there is a hidden command set that allows for editing and saving the contents of dataflash.
 
 * Press `g` to enter the "goto" command
-* Type in exactly `710304x`
+* Type in exactly `710304x` (the 'x' character will not appear anywhere on screen)
 * Press the `Back` key to back out of "goto" popup
 
 It will appear nothing has changed, however the specific string of `710304x` will end up triggering a flag in firmware to allow editing of data. The "goto" command can be reused at any time, it will not clobber the enabling of the editor mode.
 
 
 #### Using the Hex Editor
-The editor can only deal with a single dataflash eraseblock page (256 B) at a time, which is conveniently how the viewer is paged as well. Once the display is set on the correct page, pressing `s` will enter edit mode.
+The editor can only deal with a single dataflash eraseblock page (256 B) at a time, which is conveniently how the viewer is paged as well. Once the display is set on the correct page, pressing `s` will enter edit mode (note that some units may require `Function+s` or `Ctrl+s` to enter edit mode.)
 
 All bytes in the current page can be arbitrarily modified. The cursor can be moved around the page, but the page cannot be changed. Pressing the `Back` key will exit edit mode without saving any of the modifications. Pressing `Ctrl+s` will exit the edit mode and save changes back to dataflash. Once out of edit mode, pages can be changed as needed.
+
+When the editor is opened, it will look similar to the following:
+
+[[images/ms-hex-editor.png]]
 
 
 ### Enabling Apps and Adding the Loader App
 Once in the hex viewer (with or without editor mode enabled), press `g` to bring up the "goto" box and enter `020000`. This address in dataflash is where information about available apps is located. If the Mailstation already has apps installed, there will be data in this page of information. If no apps are installed, then it will likely all be `00`s.
 
-Starting at 0x20000, the data structure looks like the following:
+Starting at 0x020000, the data structure looks like the following:
 
 ```
 020000: nn xx xx xx        <-- App Record Header
@@ -160,13 +170,19 @@ First, "goto" address 0x020000 and take a look at the byte there. If this number
 
 If not already, [enter the hex editor mode](#entering-the-diagnostic-menu), then "goto" address 0x020000. Press `s` to enter edit mode, update the byte at 0x020000 to reflect the new app count (add one to the existing value), and add a new app record as shown above as needed. Press `Ctrl+s` to save this data back to dataflash.
 
+For example, the following image shows 2 apps installed. The first byte of `02` would be changed to `03` and then the 3rd app record would need to be added starting at address 0x020010:
+
+[[images/ms-two-apps.png]]
+
 The location to write the new app depends on the app number. The second byte of the app record indicates the dataflash page (16 KiB pages) where the app starts. For example, if the byte at 0x020000 was incremented to `03`, the new app added will use the previously unused 3rd app record. The second byte of the 3rd app record is `02`. Multiply this value by 0x4000 (16 KiB in hex) to get a value of 0x008000. This means the new app needs to be written to 0x008000 in dataflash.
 
 "Goto" this calculated location and write the [Loader app](#loader-app) starting there.
 
 
 #### Method C
-If there are 5 existing Mailstation apps (or you just feel like overwriting one) then one of them needs to be overwritten with the `Loader` app. If there is no preference as to which app is overwritten, then the 1st app is the easiest. If there is a specific preference, then read through [Method B](#method-b) to calculate where to write the new app. Note that the apps are displayed in the Mailstation OS in order of their app records. So when attempting to open an app, the second app from the left matches up with app record 2.
+If there are 5 existing Mailstation apps (or you just feel like overwriting one) then one of them needs to be overwritten with the `Loader` app. If there is no preference as to which app is overwritten, then the 1st app is the easiest. The 1st app location starts at 0x000000. If there is a specific preference, then read through [Method B](#method-b) to calculate where to write the new app. Note that the apps are displayed in the Mailstation OS in order of their app records. So when attempting to open an app, the second app from the left matches up with app record 2.
+
+ADD PHOTO HERE OF MULTIPLE APPS
 
 Once the location to write to has been calculated, "goto" this location and write the [Loader app](#loader-app) starting there.
 
@@ -184,6 +200,10 @@ If not already done, [enter the hex editor mode](#entering-the-diagnostic-menu),
 0xx050: c3 00 80
 ```
 Press `Ctrl+s` to save this data to dataflash.
+
+When entered as the 1st app for example, the hex viewer should show this data at 0x000000:
+
+[[images/ms-loader-app0.png]]
 
 The above is the binary compiled `Loader` app. At this point, the diagnostic menu can be exited and the Mailstation restarted. Be sure to select "No Clear" when prompted as the unit starts up again. A new app named "Loader" should appear in the menu, either under the "Yahoo!" section, or under "Extras." When run at this point, it will basically lock up the Mailstation; removing power or pressing the reset button on the rear is the only way to recover from this. 
 
