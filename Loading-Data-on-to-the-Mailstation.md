@@ -192,12 +192,11 @@ By this point, the app record header and app records would have either been modi
 
 If not already done, [enter the hex editor mode](#entering-the-diagnostic-menu), and enter the following bytes exactly as listed:
 ```
-0xx000: c3 2d 40 1a 40 0e 40 09  40 00 00 00 00 00 01 00
-0xx010: 06 00 06 00 4c 6f 61 64  65 72 c5 e5 af d3 08 3c
-0xx020: d3 07 cd 27 80 b7 ca 22  40 7d e1 c1 c9 cd 1a 40
-0xx030: 6f cd 1a 40 67 01 00 80  cd 1a 40 57 3e 01 d3 08
-0xx040: d3 07 7a 02 03 2b af b4  c2 38 40 af b5 c2 38 40
-0xx050: c3 00 80
+0xx000: c3 26 40 15 40 09 40 09  40 01 00 06 00 06 00 4c
+0xx010: 6f 61 64 65 72 c5 d5 af  d3 08 3c d3 07 cd 27 80
+0xx020: b7 28 fa d1 c1 c9 cd 15  40 4d cd 15 40 45 11 00
+0xx030: 80 cd 15 40 e5 af ed 62  39 3c d3 08 ed a0 e1 ea
+0xx040: 31 40 c3 00 80
 ```
 Press `Function+s` to save this data to dataflash.
 
