@@ -112,9 +112,9 @@ It will appear nothing has changed, however the specific string of `710304x` wil
 
 
 #### Using the Hex Editor
-The editor can only deal with a single dataflash eraseblock page (256 B) at a time, which is conveniently how the viewer is paged as well. Once the display is set on the correct page, pressing `s` will enter edit mode (note that some units may require `Function+s` or `Ctrl+s` to enter edit mode.)
+The editor can only deal with a single dataflash eraseblock page (256 B) at a time, which is conveniently how the viewer is paged as well. Once the display is set on the correct page, pressing `s` will enter edit mode (note that some units may require `Function+s` to enter edit mode.)
 
-All bytes in the current page can be arbitrarily modified. The cursor can be moved around the page, but the page cannot be changed. Pressing the `Back` key will exit edit mode without saving any of the modifications. Pressing `Ctrl+s` will exit the edit mode and save changes back to dataflash. Once out of edit mode, pages can be changed as needed.
+All bytes in the current page can be arbitrarily modified. The cursor can be moved around the page, but the page cannot be changed. Pressing the `Back` key will exit edit mode without saving any of the modifications. Pressing `Function+s` will exit the edit mode and save changes back to dataflash. Once out of edit mode, pages can be changed as needed.
 
 When the editor is opened, it will look similar to the following:
 
@@ -153,7 +153,7 @@ If not already, [enter the hex editor mode](#entering-the-diagnostic-menu), then
 ```
 020000: 01 00 00 00 00 00 00 00  00 18
 ```
-Press `Ctrl+s` to save this data to dataflash. After this, "goto" address 0x000000 and write the [Loader app](#loader-app) to that location.
+Press `Function+s` to save this data to dataflash. After this, "goto" address 0x000000 and write the [Loader app](#loader-app) to that location.
 
 
 #### Method B
@@ -168,7 +168,7 @@ First, "goto" address 0x020000 and take a look at the byte there. If this number
 02001c: xx 04 xx xx xx 1c  <-- 5th App Record
 ```
 
-If not already, [enter the hex editor mode](#entering-the-diagnostic-menu), then "goto" address 0x020000. Press `s` to enter edit mode, update the byte at 0x020000 to reflect the new app count (add one to the existing value), and add a new app record as shown above as needed. Press `Ctrl+s` to save this data back to dataflash.
+If not already, [enter the hex editor mode](#entering-the-diagnostic-menu), then "goto" address 0x020000. Press `s` to enter edit mode, update the byte at 0x020000 to reflect the new app count (add one to the existing value), and add a new app record as shown above as needed. Press `Function+s` to save this data back to dataflash.
 
 For example, the following image shows 2 apps installed. The first byte of `02` would be changed to `03` and then the 3rd app record would need to be added starting at address 0x020010:
 
@@ -199,7 +199,7 @@ If not already done, [enter the hex editor mode](#entering-the-diagnostic-menu),
 0xx040: d3 07 7a 02 03 2b af b4  c2 38 40 af b5 c2 38 40
 0xx050: c3 00 80
 ```
-Press `Ctrl+s` to save this data to dataflash.
+Press `Function+s` to save this data to dataflash.
 
 When entered as the 1st app for example, the hex viewer should show this data at 0x000000:
 
