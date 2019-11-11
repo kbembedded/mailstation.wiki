@@ -1,0 +1,239 @@
+# Mailstation
+Blah blah info about the device, its features, its purpose, its ports, whatever.
+
+## DET1
+The DET1 or Mivo 100 models come in a black or white color pattern. They are rectangular and blocky.
+
+**Note: This information has not yet been verified. It has been brought in and reformatted from existing community documentation.**
+
+**Note: This information may not be valid on other Mailstation models. Other models have not been checked and verified.**
+
+### Whole device information
+RAM, codeflash, MODEM, LCD, keyboard, etc.
+
+### Memory Map
+The Z80 CPU in the Mailstation has 64 kbyte of address space. This space is divided in to 4x 16 kbyte "slots." Two of the four slots can be assigned to access any of the available device peripherals. These are RAM, Codeflash, Dataflash, LCD, and MODEM. Once a device is set, a "page" of the device can be selected to appear in that slot. This means that any 16 kbyte page of any of the devices can be mapped to these two slots.
+
+* Slot0000 is hardwired to be Codeflash Page 0. This page in the codeflash contains a large amount of low level routines as well as bank switching code.
+* Slot4000 can be set to any device peripheral page.
+* Slot8000 can be set to any device peripheral page.
+* SlotC000 is hardwired to be RAM Page 0. This page contains the stack.
+
+Through observations of the default Mailstation behavior, it appears Slot8000 is normally used for RAM, never Slot4000. Slot4000 sees peripherals swapped in and out as needed.
+
+One of the goals of this project is to run a common Z80 OS, CP/M, on the Mailstation. In order to accomplish this however, the first 16 kbytes of the address space must be RAM as per the CP/M requirements. Slot0000 is hardwired to always be Codeflash Page 0 as this is the startup code and other low-level routines. At some point this must be overcome with a hardware modification to be able to switch Slot0000 to be any arbitrary location.
+
+#### Peripherals
+Userflash
+Codeflash (NOTE: aside from slot0000, all codeflash pages are mapped to slot4000, never slot8000)
+LCD, Left and Right
+MODEM
+
+### CPU Port Definitions
+The Z80 CPU has a number of ports which are used for interfacing with I/O or accessing internal features of the CPU.
+**Note: Any description that is** _italicized_ **is speculation at this time.**
+
+| Port      | Description                                       |
+|-----------|-------------
+| 1h        | [Keyboard](#port-1h-keyboard)
+| 2h        | [Keyboard, LCD, MODEM, LED](#port-2h-misc)
+| 3h        | [ISR Source and Masking](#port-3h-isr)
+| 5h        | [Slot4000 Page](#port-5h-slot4000-page)
+| 6h        | [Slot4000 Device](#port-6h-slot4000-device)
+| 7h        | [Slot8000 Page](#port-7h-slot8000-page)
+| 8h        | [Slot8000 Device](#port-8h-slot8000-device)
+| 9h        | [Printer and Power](#port-9h-printer-control)
+| Ah        | [Printer Port Direction](#port-9h-printer-control)
+| Bh        | [_Port 2h Direction_](#port-2h-misc)
+| Dh        | [CPU Clock Speed](#port-dh-clock-speed)
+| 10h - 1Fh | [RTC](#port-10h-rtc)
+| 21h       | [Printer Status](#port-21h-printer-status)
+| 26h       | [_MODEM_](#port-26h-modem)
+| 28h       | [Caller ID, RAM Mod, Other](#port-28h-misc)
+| 29h       | [_Port 28h Direction (May also be MODEM related)_](#port-28h-misc)
+| 2Ch       | [Printer Data Direction](#port-2dh-printer-data)
+| 2Dh       | [Printer Data](#port-2dh-printter-data)
+| 2Fh       | [_RTC Clock Rate Control_](#port-2fh-rtc)
+
+#### Port 1h Keyboard
+The keyboard is set up as a scanning matrix with rows and columns. This port is actually two separate ports, a read only port and a write only port. When written with the 'out' mnemonic, [keyboard row pins](#pinout) are set according to the table below. When read with the 'in' mnemonic, [keyboard column pin](#pinout) values are returned.
+
+Note that rows 8 and 9 appear in [Port 2](#port-2h-misc).
+
+See the docs/keyboard/ folder in this project for detailed hardware information about the keyboard as well as the scancode table.
+
+| Port bit | In                   | Out              |
+|----------|----------------------|------------------|
+| P1.7     | Column 7 input value | Row 7 output set |
+| P1.6     | Column 6 input value | Row 6 output set |
+| P1.5     | Column 5 input value | Row 5 output set |
+| P1.4     | Column 4 input value | Row 4 output set |
+| P1.3     | Column 3 input value | Row 3 output set |
+| P1.2     | Column 2 input value | Row 2 output set |
+| P1.1     | Column 1 input value | Row 1 output set |
+| P1.0     | Column 0 input value | Row 0 output set |
+
+#### Port 2h Misc
+Port 2h bits have miscelanous purpose. 2 bits are always an input, the other 6 are always an output. All the output only bits have their inputs marked with "Undefined." The read behavior of these bits was never actually documented, but likely will just read back the value of the output.
+
+| Port bit | In                   | Out              |
+|----------|----------------------|------------------|
+| P2.7     | Unknown              | LCD Enable       |
+| P2.6     | Caller ID Data       | N/A              |
+| P2.5     | Undefined            | MODEM Power#     |
+| P2.4     | Undefined            | "New Mail" LED   |
+| P2.3     | Undefined            | LCD CAS          |
+| P2.2     | Caller ID Data Ready | N/A              |
+| P2.1     | Undefined            | Row 9 output set |
+| P2.0     | Undefined            | Row 8 output set |
+
+#### Port 3h ISR
+
+
+#### Port 5h Slot4000 Page
+#### Port 6h Slot4000 Device
+#### Port 7h Slot8000 Page
+#### Port 8h Slot8000 Device
+#### Port 9h Printer Control
+#### Port Dh Clock Speed
+#### Port 10h RTC
+#### Port 21h Printer Status
+#### Port 26h MODEM
+#### Port 28h Misc
+#### Port 2Dh Printer Data
+#### Port 2Fh RTC
+
+### Pinout
+| Pin | Function |
+|-----|----------
+| 1   | GND
+| 2   | RESET#
+| 3   | NC (A22)
+| 4   | A0
+| 5   | A1
+| 6   | A2
+| 7   | A3
+| 8   | A4
+| 9   | A5
+| 10  | A6
+| 11  | A7
+| 12  | A8
+| 13  | A18
+| 14  | A19
+| 15  | NC (A21)
+| 16  | NC (A20)
+| 17  | A9
+| 18  | A10
+| 19  | A11
+| 20  | A12
+| 21  | A13
+| 22  | A14
+| 23  | A15
+| 24  | A16
+| 25  | A17
+| 26  | NC (Dev6 Select#)
+| 27  | Dev5 Select# (MODEM)
+| 28  | Dev4 Select# (LCD Right)
+| 29  | Dev3 Select# (Dataflash)
+| 30  | Dev2 Select# (LCD Left)
+| 31  | Dev1 Select# (RAM)
+| 32  | Dev0 Select# (Codeflash)
+|     |
+| 33  | 5 V
+| 34  | D0
+| 35  | D1
+| 36  | D2
+| 37  | D3
+| 38  | D4
+| 39  | D5
+| 40  | D6
+| 41  | D7
+| 42  | P1.0 (input) Keyboard Column 0
+| 43  | P1.1 (input) Keyboard Column 1
+| 44  | P1.2 (input) Keyboard Column 2
+| 45  | P1.3 (input) Keyboard Column 3
+| 46  | P1.4 (input) Keyboard Column 4
+| 47  | P1.5 (input) Keyboard Column 5
+| 48  | P1.6 (input) Keyboard Column 6
+| 49  | P1.7 (input) Keyboard Column 7
+| 50  | P1.0 (output) Keyboard Row 0
+| 51  | P1.1 (output) Keyboard Row 1
+| 52  | P1.2 (output) Keyboard Row 2
+| 53  | P1.3 (output) Keyboard Row 3
+| 54  | P1.4 (output) Keyboard Row 4
+| 55  | P1.5 (output) Keyboard Row 5
+| 56  | P1.6 (output) Keyboard Row 6
+| 57  | P1.7 (output) Keyboard Row 7
+| 58  | P2.0 (output) Keyboard Row 8
+| 59  | P2.1 (output) Keyboard Row 9
+| 60  | P2.2 (input) Caller ID FSK Data Ready
+| 61  | P2.3 (output) LCD CAS#
+| 62  | XTAL CPU Clock
+| 63  | XTAL CPU Clock
+| 64  | GND
+|     |
+| 65  | 5 V
+| 66  | NC (VOSC, TP on bottom of PCB)
+| 67  | NC (TSPCE)
+| 68  | NC (TSPWR)
+| 69  | P21.7 (input) Printer Status Busy
+| 70  | P21.6 (input) Printer Status ACK
+| 71  | P21.5 (input) Printer Status Paper End
+| 72  | P21.4 (input) Printer Status Select
+| 73  | P21.3 (input) Printer Status Error
+| 74  | P21.2
+| 75  | NC (P21.1)
+| 76  | NC (P21.0)
+| 77  | P28.0 (output) MODEM reset#
+| 78  | P28.1 (output) Force power circuit off
+| 79  | P28.2 (outout) Caller ID Data Clock (originally thought to be P28.1) NC on some
+| 80  | P28.3 (output) Caller ID Rleep/Reset ? (originally thought to be P28.2) NC on some
+| 81  | P28.4 (output) Caller ID FSK/DTMF (originally thought to be P28.3) NC to TP on bottom of PCB
+| 82  | P2.4 (output) New Mail LED
+| 83  | P2.5 U606 (4 terminal device, 2 connection to phone line, may be ring detect)
+| 84  | P2.6 (input) Caller ID Data NC on some
+| 85  | P2.7 (output) LCD Enable
+| 86  | TEST (GND)
+| 87  | NC (D11?)
+| 88  | NC (D12?)
+| 89  | NC (D13?)
+| 90  | NC (D14?)
+| 91  | NC (FP?)
+| 92  | NC (LP?)
+| 93  | NC (FR?)
+| 94  | NC (SCP?)
+| 95  | RC OSC (Unknown function)
+| 96  | RC OSC (Unknown function)
+|     |
+| 97  | GND
+| 98  | NC (IRCLK)
+| 99  | NC (BZCLK)
+| 100 | NC (RX)
+| 101 | NC (TX)
+| 102 | P2D.0 Printer Data 0
+| 103 | P2D.1 Printer Data 1
+| 104 | P2D.2 Printer Data 2
+| 105 | P2D.3 Printer Data 3
+| 106 | P2D.4 Printer Data 4
+| 107 | P2D.5 Printer Data 5
+| 108 | P2D.6 Printer Data 6
+| 109 | P2D.7 Printer Data 7
+| 110 | P9.0 Printer Control Strobe
+| 111 | P9.1 Printer Control Autofeed
+| 112 | P9.2 Printer Control Init
+| 113 | P9.3 Printer Control Select
+| 114 | P9.4 Power Button
+| 115 | P9.5 Low Battery (Below 1.22 V)
+| 116 | P9.6 Battery Above 3.3 V
+| 117 | P9.7 External Power Supply Connected
+| 118 | NC (IOSC)
+| 119 | VOUT (Looks like POR controller?)
+| 120 | MODEM IRQ# (K5INT)
+| 121 | RTCRQ (RTC interrupt wake?)
+| 122 | Caller ID IRQ# NC on some INT1
+| 123 | CNMI (Connected to VDD)
+| 124 | Write Strobe#
+| 125 | Read Strobe#
+| 126 | XTAL RTC
+| 127 | XTAL RTC
+| 128 | 5 V
