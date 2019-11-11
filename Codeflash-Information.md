@@ -1,5 +1,5 @@
 # Codeflash
-The main Mailstation firmware is housed in the Codeflash. A 1 MiB CMOS flash device, part number `29F080A-90PFTN`. This part appears to have been manufactured by different vendors. Either as a commonly produced IP or sold from vendor to vendor.
+The main Mailstation firmware is housed in the Codeflash. A 1 MiB CMOS flash device, part number `29F080A-90PFTN`. This part appears to have been manufactured by different vendors. Either as a commonly produced IP or sold from vendor to vendor. It is rated at 100,000 erase cycles per 64 KiB sector.
 
 It is a 48 pin TSOP device (however only 40 of the pins are used). It can be dumped by most ROM programmers by mounting the chip offset.
 
