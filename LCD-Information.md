@@ -68,6 +68,10 @@ Data is written to LCD RAM a column at a time. A column is selected by asserting
 
 ### Trivia
 
+During normal firmware operation, the LCD is buffered in RAM starting at RAMp00+0x10 though RAMp00+0x140F. Since RAMp00 is always mapped to SlotC000, the LCD buffer is located at 0xC010 through 0xD40f. This has been only verified in firmware 2.54 but is likely valid across most firmware versions. The RAM buffer is in the order of columns arranged left to right. As the LCD is arranged in columns with each byte being 8 px of data, column 0 is bytes 0x10-0x8F, column 1 is 0x90-0x10F, etc. 
+
+During normal firmware operation, the LCD seems to be fully refreshed from its RAM buffer once every interrupt cycle. However the RAM buffer is only updated as needed. For example, on the home screen, the battery status, time, and date are updated in the RAM buffer once every cycle (or maybe every few cycles, not sure yet). When using the arrow keys to change selected icon, this only inverts the colors in the respective square. Corrupting the buffer data and then navigating the home menu just inverts or un-inverts the corruption. The buffer is not redrawn until the home menu is re-entered.
+
 The LCD halves appear as two separate LCD panels, there are no acknowledge lines from the LCD, and the left and right select signals are separate and not an inversion of each other. This means it could be possible to write to both halves at the same time, writing copies of the same thing to each side. However, the left and right sides are separate "devices" in the Mailstation meaning they are placed in the slot4000 and slot8000 devices. This creates a limition where only a single half can be written at a time. Shame, since this could be used with some clever application to speed up table/frame drawing.
 
 While the row addressing is 0x38 through 0xB7, it appears that 0x00 through 0xEF are fully readable and writable. The non-visible rows could be used as volatile RAM, adding another 4480 bytes across 112 non-visible rows through all 40 columns.
