@@ -26,3 +26,7 @@ All objects in Mailstation are considered Apps. User downloadable ones (via conn
 | 0x1B        | Channel 3                    |
 | 0x1C        | Channel 4                    |
 | 0x1D        | Hang?                        |
+
+## Trivia
+
+Since pretty much everything in the firmware is an app, these can be copied to dataflash as a Channel. e.g. The "Calculator" app, starts on CFp19 (0x4C000). If the DF is set up to have Channel 0 set up, and the first page of DF has the whole 16kbytes from CF copied to it, the calculator can be launched as a Channel. It functions just the same, including the quirk of it writing SOMETHING to DF on every button press. HOWEVER! The app name and icon are not rendered properly. This means that the CF firmware stores the icon and text in a different format than Channels do.
