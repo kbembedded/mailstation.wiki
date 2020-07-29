@@ -14,7 +14,7 @@ All objects in Mailstation are considered Apps. User downloadable ones (via conn
 | 0x9         | Settings                     |
 | 0xA         | Sent Mail                    |
 | 0xB         | New User                     |
-| 0xC         | Display Startup Logo? (doesn't appear to be a reset) |
+| 0xC         | Display Startup Logo? (doesn't appear to be a reset, might be screensaver?) |
 | 0xD         | Get Email                    |
 | 0xE         | Scan Memory Data - Reset System Data |
 | 0xF         | Calendar/Set Time            |
