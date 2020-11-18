@@ -19,17 +19,17 @@ Table of Contents
 
 
 # Disclaimer
-While much of this has been tested and proven working; it is always possible to cause irreparable damage (or at least not easy to repair damage) to your Mailstation. Use this process at your own risk. Note that as stated elsewhere, none of this applies to Mivo 350 as it uses a different processor.
+While much of this has been tested and proven working; it is always possible to cause irreparable damage (or at least not easy to repair damage) to your MailStation. Use this process at your own risk. Note that as stated elsewhere, none of this applies to Mivo 350 as it uses a different processor.
 
 
 # Process
-This process uses a [Mailstation App](https://github.com/kbembedded/mailstation/wiki/Mailstation-Apps) to enable downloading data to the Mailstation. Using the `MS Loader` app, it is possible to download programs in to RAM and run them directly on Mailstation hardware. The `MS Loader` app utilizes internal functions in the Mailstation [codeflash](https://github.com/kbembedded/mailstation/wiki/Codeflash-Information) to transfer data via the parallel port from a host PC. This allows for easy of use and testing new applications without a large concern over bricking the device or wearing out the flash media.
+This process uses a [MailStation App](https://github.com/kbembedded/mailstation/wiki/Mailstation-Apps) to enable downloading data to the MailStation. Using the `msloader` app, it is possible to download programs in to RAM and run them directly on MailStation hardware. The `msloader` app utilizes internal functions in the MailStation [codeflash](https://github.com/kbembedded/mailstation/wiki/Codeflash-Information) to transfer data via the parallel port from a host PC. This allows for easy of use and testing new applications without a large concern over bricking the device or wearing out the flash media.
 
 Much of this was pioneered by a couple of individuals from the OG Yahoo! group. Special thanks to FyberOptic and CyranoJones.
 
-Data can be transferred to and from the Mailstation via the parallel port when connected to a host PC. A LapLink cable (also known as a "null-printer" cable) is used to link the Mailstation to a host PC. Note that in most cases, a DB-25 null-modem cable **WILL NOT** be compatible. These are DB-25 serial null-modem cables and do not connect the pins needed for full parallel port connection. The LapLink cable allows for full-duplex communication with handshaking. This leaves a 3-bit data link in either direction, these are lovingly called "tribbles" of data.
+Data can be transferred to and from the MailStation via the parallel port when connected to a host PC. A LapLink cable (also known as a "null-printer" cable) is used to link the MailStation to a host PC. Note that in most cases, a DB-25 null-modem cable **WILL NOT** be compatible. These are DB-25 serial null-modem cables and do not connect the pins needed for full parallel port connection. The LapLink cable allows for full-duplex communication with handshaking. This leaves a 3-bit data link in either direction, these are lovingly called "tribbles" of data.
 
-The `MS Loader` is set up in 3 stages. Stage 0 is a very small piece of code that is hand-entered in to the mailstation. It has been optimized to be as small as possible. Once loaded, it can be run as a normal application. It receives a binary blob from the `mailsend` utility in to RAM in slot8 and then jumps to the start of that. Stage 1 and 2 are appended to each other, and loaded through the parallel port via the stage 0 loader. Stage 1 is short tool that relocates stage 2 elsewhere. Stage 1 is compiled to run from slot8 at 0x8000, however we want the final loader to run from slot4 at 0x4000 like most other Mailstation applications. Once the relocation is complete, it jumps to the start of stage 2. When stage 2 is launched for the first time, it can optionally write itself to the dataflash; overwriting application 0. This allows the stage 2 launcher to be directly called from the main Mailstation interface as a standard application. Stage 2 is a more more full-featured launcher, including status indicators, recovery from transfer timeout/partial transfer errors, the ability to load and run application to either slot8 or slot4, and more.
+The `msloader` is set up in 3 stages. Stage 0 (`LDR`) is a very small piece of code that is hand-entered in to the mailstation. It has been optimized to be as small as possible. Once loaded, it can be run as a normal application. It receives a binary blob from the `mailtransfer` utility in to RAM in slot8 and then jumps to the start of that. Stage 1 (`msloader-LDR`) and 2 (`msloader`) are appended to each other, and loaded through the parallel port via the stage 0 loader. Stage 1 is short tool that relocates stage 2 elsewhere. Stage 1 is compiled to run from slot8 at 0x8000, however we want the final loader to run from slot4 at 0x4000 like most other MailStation applications. Once the relocation is complete, it jumps to the start of stage 2. When stage 2 is launched for the first time, it can optionally write itself to the dataflash; overwriting application 0. This allows the stage 2 launcher to be directly called from the main MailStation interface as a standard application. Stage 2 is a more more full-featured launcher, including status indicators, recovery from transfer timeout/partial transfer errors, the ability to load and run application to either slot8 or slot4, and more.
 
 
 ## LapLink Cable
@@ -39,9 +39,9 @@ A more difficult issue in this day, is finding a compatible parallel port on a P
 
 LapLink / null-printer pinout:
 
-_(Note: It is unknown if pins 1, 15, 16, and 17 are needed on either end of the cable. Different LapLink cables pin these out differently, and the Mailstation has been observed to function with these not connected. Keep this information in mind when troubleshooting issues.)_
+_(Note: It is unknown if pins 1, 15, 16, and 17 are needed on either end of the cable. Different LapLink cables pin these out differently, and the MailStation has been observed to function with these not connected. Keep this information in mind when troubleshooting issues.)_
 
-_(Note: Be sure that the shell of the PC side of the LapLink cable is properly connected to PC ground. It has been observed that some Mailstation units expect the common ground to come through the shell and not any particular pin on the parallel port which can result in unstable or nonexistent data transfer.)_
+_(Note: Be sure that the shell of the PC side of the LapLink cable is properly connected to PC ground. It has been observed that some MailStation units expect the common ground to come through the shell and not any particular pin on the parallel port which can result in unstable or nonexistent data transfer.)_
 
 | DB-25 | DB-25 |
 |-------|-------|
@@ -73,7 +73,7 @@ _(Note: Be sure that the shell of the PC side of the LapLink cable is properly c
 
 
 ## Installing the Stage 0 Loader
-The Mailstation actually has a built-in hex editor. The hex viewer/editor is limited to dataflash, but that is perfect for this process.
+The MailStation actually has a built-in hex editor. The hex viewer/editor is limited to dataflash, but that is perfect for this process.
 
 
 ### Entering the Diagnostic Menu
@@ -123,7 +123,7 @@ When the editor is opened, it will look similar to the following:
 
 
 ### Enabling Apps and Adding the Stage 0 Loader
-Once in the hex viewer (with or without editor mode enabled), press `g` to bring up the "goto" box and enter `020000`. This address in dataflash is where information about available apps is located. If the Mailstation already has apps installed, there will be data in this page of information. If no apps are installed, then it will likely all be `00`s.
+Once in the hex viewer (with or without editor mode enabled), press `g` to bring up the "goto" box and enter `020000`. This address in dataflash is where information about available apps is located. If the MailStation already has apps installed, there will be data in this page of information. If no apps are installed, then it will likely all be `00`s.
 
 Starting at 0x020000, the data structure looks like the following:
 
@@ -136,11 +136,11 @@ Starting at 0x020000, the data structure looks like the following:
 02001c: xx 04 xx xx xx 1c  <-- 5th App Record
 ```
 
-Where `nn` is the number of apps, `xx` are bytes that have unknown meanings and are probably best left as 0. The first line is the app header that simply indicates the number of apps that exist. It is thought that only 5 apps maximum can be installed at the same time on the Mailstation. The following 5 lines are the app records that list the dataflash page number as the second byte, and then the Mailstation OS application number as the 6th byte of each line. See the [Mailstation Apps](https://github.com/kbembedded/mailstation/wiki/Mailstation-Apps) page for more information on how the Mailstation OS uses all of these numbers.
+Where `nn` is the number of apps, `xx` are bytes that have unknown meanings and are probably best left as 0. The first line is the app header that simply indicates the number of apps that exist. Only 5 apps maximum can be installed at the same time on the MailStation. The following 5 lines are the app records that list the dataflash page number as the second byte, and then the MailStation OS application number as the 6th byte of each line. See the [MailStation Apps](https://github.com/kbembedded/mailstation/wiki/Mailstation-Apps) page for more information on how the MailStation OS uses all of these numbers.
 
 All that matters is that the first dataflash application starts at 0x000000, the second at 0x004000, the third at 0x008000, and so on; and are referenced as application 0x18, 0x19, 0x1a, and so on.
 
-There are three methods to adding the `Loader` app to the dataflash:
+There are three methods to adding the stage 0 `LDR` app to the dataflash:
 
 * [Method A](#method-a) When there are no Apps installed and a new one needs to be added (most common).
 * [Method B](#method-b) If there are exiting Apps installed and a new one can be added.
@@ -181,7 +181,7 @@ The location to write the new app depends on the app number. The second byte of 
 
 
 #### Method C
-If there are 5 existing Mailstation apps (or you just feel like overwriting one) then one of them needs to be overwritten with the `Loader` app. If there is no preference as to which app is overwritten, then the 1st app is the easiest. The 1st app location starts at 0x000000. If there is a specific preference, then read through [Method B](#method-b) to calculate where to write the new app. Note that the apps are displayed in the Mailstation OS in order of their app records. So when attempting to open an app, the second app from the left matches up with app record 2.
+If there are 5 existing MailStation apps (or you just feel like overwriting one) then one of them needs to be overwritten with the stage 0 `LDR` app. If there is no preference as to which app is overwritten, then the 1st app is the easiest. The 1st app location starts at 0x000000. If there is a specific preference, then read through [Method B](#method-b) to calculate where to write the new app. Note that the apps are displayed in the MailStation OS in order of their app records. So when attempting to open an app, the second app from the left matches up with app record 2.
 
 Once the location to write to has been calculated, "goto" this location and write the [stage 0 loader](#stage-0-loader) starting there.
 
@@ -202,31 +202,33 @@ When entered as the 1st app for example, the hex viewer should show this data at
 
 [[images/ms-loader-app0.png]]
 
-The above is the binary of the compiled stage 0 loader. At this point, the diagnostic menu can be exited and the Mailstation restarted. Be sure to select "No Clear" when prompted as the unit starts up again. A new app named "LDR" should appear in the menu, either under the "Yahoo!" section, or under "Extras." When run at this point, it will basically lock up the Mailstation; removing power or pressing the reset button on the rear is the only way to recover from this. 
+The above is the binary of the compiled stage 0 loader. At this point, the diagnostic menu can be exited and the Mailstation restarted. Be sure to select "No Clear" when prompted as the unit starts up again. A new app named "LDR" should appear in the menu, either under the "Yahoo!" section, or under "Extras." When run at this point, it will basically lock up the MailStation; removing power or pressing the reset button on the rear is the only way to recover from this. 
 
-When run, the stage 0 loader is expecting data to be sent from a host PC. It receives this data on the parallel port, loads it in to RAM, and begins execution. See some other section of the wiki for more information on the Mailstation address space, how apps are run, etc.
+When run, the stage 0 loader is expecting data to be sent from a host PC. It receives this data on the parallel port, loads it in to RAM, and begins execution. See some other section of the wiki for more information on the MailStation address space, how apps are run, etc.
 
 
 ## Installing the Stage 2 Loader
-With the [stage 0 loader](#stage-0-loader) installed, it is now possible to run programs compiled for the Mailstation and uploaded from a host PC. However, the stage 2 loader offers greater flexibility, so lets load that first.
+With the [stage 0 loader](#stage-0-loader) installed, it is now possible to run programs compiled for the MailStation and uploaded from a host PC. However, the stage 2 loader offers greater flexibility, so lets load that first.
 
-The `mailsend` utility will be used for this process. It is available as a binary in `src/tools/mailsend/mailsend.exe` of the mailstation.git repo. The `mailsend` utility is available as a binary in `src/tools/mailsend/mailsend.exe` of the mailstation.git repo. It is a Windows binary (at this time the source has not been recompiled from its original, nor has it been ported to any other OS) and requires the "inpout32.dll" located in the same directory. `mailsend` expects to connect to the Mailstation on lpt0, or rather port 0x378, from Windows.
+The `mailtransfer` utility will be used for this process. It is available as a binary in `src/host/mailtransfer/mailtransfer.exe` of the mailstation.git repo. It is a 32-bit Windows binary and requires the "inpout32.dll" located in the same directory. `mailtransfer` expects to connect to the Mailstation on lpt0, or rather port 0x378, from Windows.
 
-Run `make` in the `src/tools/mailsend/` folder of mailstation.git. This will produce `loader-stage1.bin`. The stage 1 binary actually has the stage 2 binary appended to it. This process is necessary since the stage 0 loader loads and executes code from 0x8000, while stage 2 is compiled to run from 0x4000. The reason being that applications compiled to run from 0x4000 follow the Mailstation paradigm, and can themselves be loaded to dataflash and run as standard Mailstation applications.
+Note that the port address can be passed as an argument to `mailtransfer`, either `-p` or `--port`. It has been shown that `mailtransfer` will work with PCIe parallel port adapters, these usually lie at a much higher address (0xC010 for example), and passing this address will allow sending data to the MailStation.
+
+Run `make` in the `src/tools/msloader/` folder of mailstation.git. This will produce `msloader-LDR.bin` (among other binaries). The stage 1 binary actually has the stage 2 binary appended to it. This process is necessary since the stage 0 loader loads and executes code from 0x8000, while stage 2 is compiled to run from 0x4000. The reason being that applications compiled to run from 0x4000 follow the MailStation paradigm, and can themselves be loaded to dataflash and run as standard MailStation applications.
 
 * Connect both sides of the [LapLink cable](#laplink-cable) to the host PC and the Mailstation
 * Power on the Mailstation
-* Open a terminal and run `mailsend.exe loader-stage1.bin`
+* Open a terminal and run `mailtransfer.exe msload-LDR.bin`
 * Run the `LDR` app on the Mailstation
 * Press "Enter" in the PC terminal to begin download
 
-The terminal will print the amount of bytes sent as well as the total amount of bytes to be sent. Once the download is complete the Mailstation will jump to the start of the program in RAM.
+The terminal will print the amount of bytes sent as well as the total amount of bytes to be sent. Once the download is complete the MailStation will jump to the start of the program in RAM.
 
 [[images/ms-loader-stage2-menu.png]]
 
 The stage 2 loaded uses `h`, `j`, `k`, and `l` to navigate the menu system. `h` is to jump to the start of the application, `j` will move the cursor down, `k` will move it up, and `l` will execute the option under the cursor.
 
-When first run, it detects it is being run from RAM and offers to self write to dataflash App 0. **Note!** The app that is currently in App 0 will be clobbered! If this is just the stage 0 loader, then this is desired behavior. Future roadmap of the stage 2 loader will allow self-writing to an arbitrary App number. If this process is done, the screen will show a message of success or failure, and will power off when completed. The new application will be labeled `MS Loader` in the Mailstation.
+When first run, it detects it is being run from RAM and offers to self write to dataflash App 0. **Note!** The app that is currently in App 0 will be clobbered! If this is just the stage 0 loader, then this is desired behavior. Future roadmap of the stage 2 loader will allow self-writing to an arbitrary App number. If this process is done, the screen will show a message of success or failure, and will power off when completed. The new application will be labeled `MS Loader` in the MailStation.
 
 The stage 2 loader has a few options, most useful is its ability to load and run. When selected from the main menu, the submenu has options to load and run from 0x8000 and 0x4000. This allows legacy applications (like FyOS, see below) to run from 0x8000, but also be able to load and run compatible binaries from 0x4000. The 0x4000 address is the expected execution location for `mslib` libraries. Loading with the stage 2 loader will also provide an on-screen progress indicator.
 
@@ -234,11 +236,11 @@ The stage 2 loader has a few options, most useful is its ability to load and run
 ## Running MS Loader and Executing Arbitrary Code
 This assumes that in the above step, the stage 2 loader was written to App 0 using the self-write feature.
 
-For this example, we will be using FyOS v0.02 to download and run on the Mailstation. Run `make` in the `src/FyOS/v0.02/` folder of mailstation.git, this will produce `FyOS-002.bin`. FyOS was written and designed to be executed from 0x8000.
+For this example, we will be using FyOS v0.02 to download and run on the MailStation. Run `make` in the `src/demos/FyOS/v0.02/` folder of mailstation.git, this will produce `FyOS-002.bin`. FyOS was written and designed to be executed from 0x8000.
 
 * Connect both sides of the [LapLink cable](#laplink-cable) to the host PC and the Mailstation
 * Power on the Mailstation
-* Open a terminal and run `mailsend.exe FyOS-002.bin`
+* Open a terminal and run `mailtransfer.exe FyOS-002.bin`
 * Run the `MS Loader` app on the Mailstation
 * Navigate to "Load binary and execute..."
 * Select "Load to RAM and execute from 0x8000 [...]" (See image below)
@@ -247,4 +249,4 @@ For this example, we will be using FyOS v0.02 to download and run on the Mailsta
 
 [[images/ms-loader-stage2-loadrun.png]]
 
-The terminal will print the amount of bytes sent as well as the total amount of bytes to be sent. Once the download is complete the Mailstation will jump to the start of the program in RAM.
+The terminal will print the amount of bytes sent as well as the total amount of bytes to be sent. Once the download is complete the MailStation will jump to the start of the program in RAM.
