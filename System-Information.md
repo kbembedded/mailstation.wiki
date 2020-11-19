@@ -60,7 +60,7 @@ The keyboard is set up as a scanning matrix with rows and columns. When written 
 
 Note that rows 8 and 9 appear in [Port 2](#port-2h-misc).
 
-See the [keyboard information](wiki/Keyboard-Information) page for detailed hardware information about the keyboard as well as the scancode table.
+See the [keyboard information](Keyboard-Information) page for detailed hardware information about the keyboard as well as the scancode table.
 
 | Port bit | In                   | Out              |
 |----------|----------------------|------------------|
