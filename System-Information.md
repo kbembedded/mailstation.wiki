@@ -24,10 +24,10 @@ Through observations of the default Mailstation behavior, it appears Slot8000 is
 One of the goals of this project is to run a common Z80 OS, CP/M, on the Mailstation. In order to accomplish this however, the first 16 kbytes of the address space must be RAM as per the CP/M requirements. Slot0000 is hardwired to always be Codeflash Page 0 as this is the startup code and other low-level routines. At some point this must be overcome with a hardware modification to be able to switch Slot0000 to be any arbitrary location.
 
 #### Peripherals
-Userflash
-Codeflash (NOTE: aside from slot0000, all codeflash pages are mapped to slot4000, never slot8000)
-LCD, Left and Right
-MODEM
+* Userflash
+* Codeflash (Most codeflash pages are swapped in to Slot4000, a small few are set up for Slot8000)
+* LCD, Left and Right
+* MODEM
 
 ### CPU Port Definitions
 The Z80 CPU has a number of ports which are used for interfacing with I/O or accessing internal features of the CPU.
@@ -38,10 +38,10 @@ The Z80 CPU has a number of ports which are used for interfacing with I/O or acc
 | 1h        | [Keyboard](#port-1h-keyboard)
 | 2h        | [Keyboard, LCD, MODEM, LED](#port-2h-misc)
 | 3h        | [ISR Source and Masking](#port-3h-isr)
-| 5h        | [Slot4000 Page](#port-5h-slot4000-page)
-| 6h        | [Slot4000 Device](#port-6h-slot4000-device)
-| 7h        | [Slot8000 Page](#port-7h-slot8000-page)
-| 8h        | [Slot8000 Device](#port-8h-slot8000-device)
+| 5h        | [Slot4000 Page](#slot-devicepage-select)
+| 6h        | [Slot4000 Device](#slot-devicepage-select)
+| 7h        | [Slot8000 Page](#slot-devicepage-select)
+| 8h        | [Slot8000 Device](#slot-devicepage-select)
 | 9h        | [Printer and Power](#port-9h-printer-control)
 | Ah        | [Printer Port Direction](#port-9h-printer-control)
 | Bh        | [_Port 2h Direction_](#port-2h-misc)
@@ -56,11 +56,11 @@ The Z80 CPU has a number of ports which are used for interfacing with I/O or acc
 | 2Fh       | [_RTC Clock Rate Control_](#port-2fh-rtc)
 
 #### Port 1h Keyboard
-The keyboard is set up as a scanning matrix with rows and columns. This port is actually two separate ports, a read only port and a write only port. When written with the 'out' mnemonic, [keyboard row pins](#pinout) are set according to the table below. When read with the 'in' mnemonic, [keyboard column pin](#pinout) values are returned.
+The keyboard is set up as a scanning matrix with rows and columns. When written with the `out` mnemonic, [keyboard row pins](#pinout) are set according to the table below. When read with the `in` mnemonic, [keyboard column pin](#pinout) values are returned.
 
 Note that rows 8 and 9 appear in [Port 2](#port-2h-misc).
 
-See the docs/keyboard/ folder in this project for detailed hardware information about the keyboard as well as the scancode table.
+See the [keyboard information](wiki/Keyboard-Information) page for detailed hardware information about the keyboard as well as the scancode table.
 
 | Port bit | In                   | Out              |
 |----------|----------------------|------------------|
@@ -74,26 +74,50 @@ See the docs/keyboard/ folder in this project for detailed hardware information 
 | P1.0     | Column 0 input value | Row 0 output set |
 
 #### Port 2h Misc
-Port 2h bits have miscelanous purpose. 2 bits are always an input, the other 6 are always an output. All the output only bits have their inputs marked with "Undefined." The read behavior of these bits was never actually documented, but likely will just read back the value of the output.
+Port 2h is multi-purpose. Two bits are always an input, the other six are always output. All the output only bits have their inputs marked with "Undefined." The read behavior of these bits was never actually documented, but likely will just read back the value of the output.
 
 | Port bit | In                   | Out              |
 |----------|----------------------|------------------|
-| P2.7     | Unknown              | LCD Enable       |
-| P2.6     | Caller ID Data       | N/A              |
-| P2.5     | Undefined            | MODEM Power#     |
-| P2.4     | Undefined            | "New Mail" LED   |
-| P2.3     | Undefined            | LCD CAS          |
-| P2.2     | Caller ID Data Ready | N/A              |
-| P2.1     | Undefined            | Row 9 output set |
-| P2.0     | Undefined            | Row 8 output set |
+| P2.7     | _Unknown_            | LCD Enable       |
+| P2.6     | Caller ID Data       | _Undefined_      |
+| P2.5     | _Undefined_          | MODEM Power#     |
+| P2.4     | _Undefined_          | "New Mail" LED   |
+| P2.3     | _Undefined_          | LCD CAS          |
+| P2.2     | Caller ID Data Ready | _Undefined_      |
+| P2.1     | _Undefined_          | Row 9 output set |
+| P2.0     | _Undefined_          | Row 8 output set |
 
 #### Port 3h ISR
+_When written (out), the specific bits set mask (unmask?) INT sources. When read (in), returns if the specific INT has been raised_
 
+Bits are out of order below, they are in order of most to least priority. If multiple INTs are raised, they are handled in the order listed.
 
-#### Port 5h Slot4000 Page
-#### Port 6h Slot4000 Device
-#### Port 7h Slot8000 Page
-#### Port 8h Slot8000 Device
+| Port bit | INT Source |
+|----------|------------|
+| P3.7     | Caller ID  |
+| P3.5     | _RTC_      |
+| P3.6     | MODEM      |
+| P3.4     | time16     |
+| P3.3     | _Undefined_|
+| P3.0     | _Undefined_|
+| P3.1     | Keyboard   |
+| P3.2     | _Undefined_|
+
+#### Slot Device/Page Select
+Port 5h and 7h select the 16 KiB page accessed inside the Slot4000 and Slot8000 ranges respectively.
+
+Port 6h and port 8h select the device accessed inside the Slot4000 and Slot8000 ranges respectively.
+
+Device numbers are:
+| Num | Device   | Pages |
+|-----|----------|-------|
+| 0   | Codeflash| 64    |
+| 1   | RAM      | 8     |
+| 2   | Left LCD | 1     |
+| 3   | Dataflash| 32    |
+| 4   | Right LCD| 1     |
+| 5   | MODEM    | 1     |
+
 #### Port 9h Printer Control
 #### Port Dh Clock Speed
 #### Port 10h RTC
