@@ -36,11 +36,11 @@ D7:D0 are used for pixel data when accessing a row. They are column address when
 | 3   | 5.2 V        |              |
 | 4   | 5 V          |              |
 | 5   | 5 V          |              |
-| 6   | Disp_Enable  | Out P2.7     |
-| 7   | Left_Sel#    | Device 0x2   |
-| 8   | Col_Add_Sel# | Out P2.4     |
+| 6   | Disp_Enable  | [Out P2.7](System-Information#port-2h-misc)     |
+| 7   | Left_Sel#    | [Device 0x2](System-Information#slot-devicepage-select)   |
+| 8   | Col_Add_Sel# | [Out P2.4](System-Information#port-2h-misc)     |
 | 9   | Write#       |              |
-| 10  | Right_Sel#   | Device 0x4   |
+| 10  | Right_Sel#   | [Device 0x4](System-Information#slot-devicepage-select)   |
 | 11  | A0           |              |
 | 12  | A1           |              |
 | 13  | A2           |              |
