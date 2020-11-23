@@ -42,8 +42,8 @@ The Z80 CPU has a number of ports which are used for interfacing with I/O or acc
 | 6h        | [Slot4000 Device](#slot-devicepage-select)
 | 7h        | [Slot8000 Page](#slot-devicepage-select)
 | 8h        | [Slot8000 Device](#slot-devicepage-select)
-| 9h        | [Printer and Power](#port-9h-printer-control)
-| Ah        | [Printer Port Direction](#port-9h-printer-control)
+| 9h        | [Power & Parallel Port Control](#power--parallel-port-control)
+| Ah        | [Power & Parallel Cont. Direction](#power--parallel-port-control)
 | Bh        | [_Port 2h Direction_](#port-2h-misc)
 | Dh        | [CPU Clock Speed](#port-dh-clock-speed)
 | 10h - 1Fh | [RTC](#port-10h-rtc)
@@ -118,7 +118,22 @@ Device numbers are:
 | 4   | Right LCD| 1     |
 | 5   | MODEM    | 1     |
 
-#### Port 9h Printer Control
+#### Power & Parallel Port Control
+This port combines parallel port control lines as well as power information for the system. Additionally, the power button state is read from this port.
+
+This port's direction register is Ah. **Note that bits [7:4] should only ever be set as input!**
+
+| Port bit | In                                             | Out              |
+|----------|------------------------------------------------|------------------|
+| P9.7     | 6 VDC Reg. Output Good (from adapter)          | _Undefined_      |
+| P8.6     | 5 VDC Good (from battery)                      | _Undefined_      |
+| P9.5     | DC-DC Converter Good (from battery OR adapter) | _Undefined_      |
+| P9.4     | Power Button                                   | _Undefined_      |
+| P9.3     | SELECT# (pin 13)                               | SELECT# (pin 13) |
+| P9.2     | RESET (pin 16)                                 | RESET (pin 16)   |
+| P9.1     | AUTOF# (pin 14)                                | AUTO F# (pin 14) |
+| P9.0     | STROBE# (pin 1)                                | STROBE# (pin 1)  |
+
 #### Port Dh Clock Speed
 #### Port 10h RTC
 #### Port 21h Printer Status
@@ -254,10 +269,13 @@ Device numbers are:
 | 119 | VOUT (Looks like POR controller?)
 | 120 | MODEM IRQ# (K5INT)
 | 121 | RTCRQ (RTC interrupt wake?)
-| 122 | Caller ID IRQ# NC on some INT1
+| 122 | Caller ID IRQ# NC on some (INT1)
 | 123 | CNMI (Connected to VDD)
 | 124 | Write Strobe#
 | 125 | Read Strobe#
 | 126 | XTAL RTC
 | 127 | XTAL RTC
 | 128 | 5 V
+
+TODO:
+* Add "Initial state" for IO ports where useful (e.g. Speed control)
