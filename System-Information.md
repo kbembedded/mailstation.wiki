@@ -44,7 +44,7 @@ The Z80 CPU has a number of ports which are used for interfacing with I/O or acc
 | 8h        | [Slot8000 Device](#slot-devicepage-select)
 | 9h        | [Power & Parallel Port Control](#power--parallel-port-control)
 | Ah        | [Power & Parallel Cont. Direction](#power--parallel-port-control)
-| Bh        | [_Port 2h Direction_](#port-2h-misc)
+| Bh        | [_Unknown_](#port-bh)
 | Dh        | [CPU Clock Speed](#port-dh-clock-speed)
 | 10h - 1Fh | [RTC](#port-10h-rtc)
 | 21h       | [Printer Status](#port-21h-printer-status)
@@ -133,6 +133,13 @@ This port's direction register is Ah. **Note that bits [7:4] should only ever be
 | P9.2     | RESET (pin 16)                                 | RESET (pin 16)   |
 | P9.1     | AUTOF# (pin 14)                                | AUTO F# (pin 14) |
 | P9.0     | STROBE# (pin 1)                                | STROBE# (pin 1)  |
+
+#### Port Bh
+This port is unknown but is speculated to be the direction register for port 2h. This is established by the fact that bit 7 of this register causes the LCD to turn off. The DISPOF# signal to the LCD is active low and pulled down. If PB.7 is the direction bit for P2.7, then setting this pin to an input would cause the DISPOF# signal to assert.
+
+However, it has also been observed that bits 3:0 somehow affect LCD display columns (how though?). Since bit P2.3 is LCD CAS, it would be also possible to assume that setting this pin to an input, of which it has no pull resistor, could cause odd column behavior. 
+
+This needs further testing.
 
 #### Port Dh Clock Speed
 #### Port 10h RTC
