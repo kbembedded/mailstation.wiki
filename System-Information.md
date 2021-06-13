@@ -43,16 +43,16 @@ The Z80 CPU has a number of ports which are used for interfacing with I/O or acc
 | 7h        | [Slot8000 Page](#slot-devicepage-select)
 | 8h        | [Slot8000 Device](#slot-devicepage-select)
 | 9h        | [Power & Parallel Port Control](#power--parallel-port-control)
-| Ah        | [Power & Parallel Cont. Direction](#power--parallel-port-control)
+| Ah        | [Power & Parallel Control Direction](#power--parallel-port-control)
 | Bh        | [_Unknown_](#port-bh)
 | Dh        | [CPU Clock Speed](#port-dh-clock-speed)
 | 10h - 1Fh | [RTC](#port-10h-rtc)
-| 21h       | [Printer Status](#port-21h-printer-status)
+| 21h       | [Parallel Port Status](#port-21h-parallel-port-status)
 | 26h       | [_MODEM_](#port-26h-modem)
 | 28h       | [Caller ID, RAM Mod, Other](#port-28h-misc)
 | 29h       | [_Port 28h Direction (May also be MODEM related)_](#port-28h-misc)
-| 2Ch       | [Printer Data Direction](#port-2dh-printer-data)
-| 2Dh       | [Printer Data](#port-2dh-printter-data)
+| 2Ch       | [Parallel Port Data Direction](#port-2dh-parallel-port-data)
+| 2Dh       | [Parallel Port Data](#port-2dh-parallel-port-data)
 | 2Fh       | [_RTC Clock Rate Control_](#port-2fh-rtc)
 
 #### Port 1h Keyboard
@@ -129,7 +129,7 @@ This port's direction register is Ah. **Note that bits [7:4] should only ever be
 | P8.6     | 5 VDC Good (from battery)                      | _Undefined_      |
 | P9.5     | DC-DC Converter Good (from battery OR adapter) | _Undefined_      |
 | P9.4     | Power Button                                   | _Undefined_      |
-| P9.3     | SELECT# (pin 13)                               | SELECT# (pin 13) |
+| P9.3     | SELECT_PRINTER# (pin 17)                       | SELECT_PRINTER# (pin 17) |
 | P9.2     | RESET (pin 16)                                 | RESET (pin 16)   |
 | P9.1     | AUTOF# (pin 14)                                | AUTO F# (pin 14) |
 | P9.0     | STROBE# (pin 1)                                | STROBE# (pin 1)  |
@@ -143,11 +143,35 @@ This needs further testing.
 
 #### Port Dh Clock Speed
 #### Port 10h RTC
-#### Port 21h Printer Status
+#### Port 21h Parallel Port Status
+This port is likely an output only. The only uses seen are inputs to the MailStation CPU. The few calls of OUT to port 21h are all in the middle of binary data streams and not executable code.
+
+| Port bit  | In                 |
+|-----------|--------------------|
+| P21.7     | BUSY# (pin 11)     |
+| P21.6     | ACK (pin 10)       |
+| P21.5     | PAPER_OUT (pin 12) |
+| P21.4     | SELECT (pin 13)    |
+| P21.3     | ERROR (pin 15)     |
+| P21.2     | NC                 |
+| P21.1     | NC                 |
+| P21.0     | NC                 |
+
 #### Port 26h MODEM
 #### Port 28h Misc
-#### Port 2Dh Printer Data
-#### Port 2Fh RTC
+#### Port 2Dh Parallel Port Data
+Port 2Ch is the direction register for the parallel port data pins.
+
+| Port bit | In            | Out           |
+|----------|---------------|---------------|
+| P2D.7    | DATA7 (pin 9) | DATA7 (pin 9) |
+| P2D.6    | DATA6 (pin 8) | DATA6 (pin 8) |
+| P2D.5    | DATA5 (pin 7) | DATA5 (pin 7) |
+| P2D.4    | DATA4 (pin 6) | DATA4 (pin 6) |
+| P2D.3    | DATA3 (pin 5) | DATA3 (pin 5) |
+| P2D.2    | DATA2 (pin 4) | DATA2 (pin 4) |
+| P2D.1    | DATA1 (pin 3) | DATA1 (pin 3) |
+| P2D.0    | DATA0 (pin 2) | DATA0 (pin 2) |
 
 ### Pinout
 | Pin | Function |
