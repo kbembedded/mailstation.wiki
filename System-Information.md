@@ -11,6 +11,19 @@ The DET1 or Mivo 100 models come in a black or white color pattern. They are rec
 ### Whole device information
 RAM, codeflash, MODEM, LCD, keyboard, etc.
 
+#### Power
+Unsorted notes on power input paths. The MIVO-250 schematic (available on the web, not yet on this wiki but it will be at some point) looks to be pretty much the same in terms of the power input pathing on the DET-1. Presumably its the same on every unit.
+
+Units can either be battery powered or powered via DC input adapter.
+
+##### DC input path
+If any voltage is present on the barrel jack that exceeds roughly 6 VDC (this might change between different models, number based on MIVO-250 schematic) the battery input is cutoff. DC input goes through a linear regulator to about 6 VDC which goes through a silicon diode. This point, ~5.2 VDC) powers the wake circuit and once the soft power on is asserted, allows this voltage to be fed through the main regulator. The main regulator is a DC/DC step-up/down regulator rated at 500 mA output with its output set to 5 VDC. Thus, the whole system runs on this main 5 V rail.
+
+This regulator also contains low-battery detection hardware that is used on this platform to indicated dead/not present batteries as well as a separate circuit to trip the low voltage indicator.
+
+##### Battery input path
+If no DC input on barrel jack, then the battery is connected through a diode via a MOSFET to the point of the circuit which powers the wake circuit. If running on battery and then plugging in, the wake circuit stays powered the entire time so the whole unit will either remain asleep or remain operational when switching from DC to battery or vice versa. The DET-1 uses 3 AA cells in series, so roughly 4.5 VDC (MIVO-250 and potentially others use 4 AA cells). This puts roughly 3.8 VDC in to the main step-up regulator to power the remainder of the system.
+
 ### Memory Map
 The Z80 CPU in the Mailstation has 64 kbyte of address space. This space is divided in to 4x 16 kbyte "slots." Two of the four slots can be assigned to access any of the available device peripherals. These are RAM, Codeflash, Dataflash, LCD, and MODEM. Once a device is set, a "page" of the device can be selected to appear in that slot. This means that any 16 kbyte page of any of the devices can be mapped to these two slots.
 
