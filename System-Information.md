@@ -24,6 +24,9 @@ This regulator also contains low-battery detection hardware that is used on this
 ##### Battery input path
 If no DC input on barrel jack, then the battery is connected through a diode via a MOSFET to the point of the circuit which powers the wake circuit. If running on battery and then plugging in, the wake circuit stays powered the entire time so the whole unit will either remain asleep or remain operational when switching from DC to battery or vice versa. The DET-1 uses 3 AA cells in series, so roughly 4.5 VDC (MIVO-250 and potentially others use 4 AA cells). This puts roughly 3.8 VDC in to the main step-up regulator to power the remainder of the system.
 
+###### Battery cutoff
+From testing on a DET-1, low battery warning is around 3.7 VDC, whereas critical is around 3.1 VDC. When the battery is critical, the mailstation will automatically power off as well as refuse to fully boot. Both with a message indicating critical battery power. This could be used for re-chargeable batteries potentially.
+
 ### Memory Map
 The Z80 CPU in the Mailstation has 64 kbyte of address space. This space is divided in to 4x 16 kbyte "slots." Two of the four slots can be assigned to access any of the available device peripherals. These are RAM, Codeflash, Dataflash, LCD, and MODEM. Once a device is set, a "page" of the device can be selected to appear in that slot. This means that any 16 kbyte page of any of the devices can be mapped to these two slots.
 
