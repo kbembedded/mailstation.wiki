@@ -17,6 +17,8 @@ Unsorted notes on power input paths. The MIVO-250 schematic (available on the we
 Units can either be battery powered or powered via DC input adapter.
 
 ##### DC input path
+The barrel jack is a 2.1/5.5 mm jack, wired for center pin negative, with 9 VDC nominal input. Since this voltage goes through a linear regulator, it is best not to exceed 12 VDC to reduce thermal issues.
+
 If any voltage is present on the barrel jack that exceeds roughly 6 VDC (this might change between different models, number based on MIVO-250 schematic) the battery input is cutoff. DC input goes through a linear regulator to about 6 VDC which goes through a silicon diode. This point, ~5.2 VDC) powers the wake circuit and once the soft power on is asserted, allows this voltage to be fed through the main regulator. The main regulator is a DC/DC step-up/down regulator rated at 500 mA output with its output set to 5 VDC. Thus, the whole system runs on this main 5 V rail.
 
 This regulator also contains low-battery detection hardware that is used on this platform to indicated dead/not present batteries as well as a separate circuit to trip the low voltage indicator.
