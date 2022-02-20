@@ -25,7 +25,7 @@ The parts used here were chosen because I had them on-hand.
 
 * https://www.adafruit.com/product/261 To connect the charger output to the MailStation battery input. NOTE! The polarity of this connector is reversed from what the MailStation uses for the battery compartment. I just reversed the pins in the socket. If you can make a 2 pin JST cable or have another one lying around, it should likely fit. Also note that the wires here are stranded 26 ga. and are real easy to over-flex and break. I would suggest soldering the wires and then securing them down with electrical tape. I would also recommend larger gauge wires if you have them.
 
-* I'm unsure the source of the LiPo cell used, but it is a small flat pouch rated for 2000 mAH @ 3.7 VDC nominal.
+* I'm unsure the source of the LiPo cell used, but it is a small flat pouch rated for 2000 mAH @ 3.7 VDC nominal. Estimated on-time with this battery is about 60 hours at full clock speed and closer to 100 hours at lower clock speeds. This is roughly the same on-time as 3x AA alkaline cells normally.
 
 ## Installation
 Ground can be connected to the end of the barrel jack (which is center pin negative). I ran this around the edge of the case to avoid the battery compartment since I found wires can interfere with it.
