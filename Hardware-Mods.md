@@ -10,7 +10,7 @@ This was tested with a single LiPo cell that was nominally 3.7 VDC. Using multip
 ## Parts List
 The parts used here were chosen because I had them on-hand.
 
-* https://www.adafruit.com/product/2465 because I had it laying around. This has built-in boost regulator that is not needed or used for this mod. Can likely get more cost effective charge circuit without a boost regulator. Low voltage cutoff would be a nice safety to have, however, the MailStation does a good job of this already. This specific board needed a modification to reduce the maximum charge current of the LiPo cell to 250 mA. The following resistor can be changed to modify the charge current:
+* https://www.adafruit.com/product/2465 This has built-in boost regulator that is not needed or used for this mod. Can likely get more cost effective charge circuit without a boost regulator. Low voltage cutoff would be a nice safety to have, however, the MailStation does a good job of this already. This specific board needed a modification to reduce the maximum charge current of the LiPo cell to 250 mA. The following resistor can be changed to modify the charge current:
 
     [[[/images/Adafruit-LiPo-charger-mod.jpg|width=400px]]](https://raw.githubusercontent.com/wiki/kbembedded/mailstation/images/Adafruit-LiPo-charger-mod.jpg)
 
