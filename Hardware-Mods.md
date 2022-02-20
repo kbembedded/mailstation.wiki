@@ -44,7 +44,7 @@ I recommend desoldering the `PWR` LED. This would be always on so long as the ba
 
 At this point, I would recommend putting electrical tape on the bottom of the charger PCB to reduce the risk of shorts. Be sure to cut any wires sticking out to reduce the chances of the leads piercing the tape. I placed the charger PCB at the very bottom of the unit near the keyboard ribbon. Snaking the output JST connector under the keyboard ribbon and connecting it to the MailStation battery input. The battery itself was tucked in the corner behind the speaker (on my unit the speaker was previously removed) and the connector also snaked under the keyboard ribbon cable. While not necessary, I would suggest securing the charger PCB and battery in place.
 
-The charger PCB location and orientation was chosen based on available room and visibility of the status indicator LEDs.
+The charger PCB location and orientation was chosen based on available room and visibility of the status indicator LEDs through the battery compartment.
 
 [[[/images/ms-mod-battery-whole.JPG|width=400px]]](https://raw.githubusercontent.com/wiki/kbembedded/mailstation/images/ms-mod-battery-whole.JPG)
 
