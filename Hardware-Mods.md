@@ -3,8 +3,6 @@
 Please reach out to me on the [MailStation groups.io page](https://groups.io/g/mailstation) if you have any questions or to let me know if you've done these or any other mods!
 
 # Internal Rechargeable Battery
-**Note! This is still a work in progress**
-
 This mod is intended to add an internal LiPo battery, that can be recharged via the MailStation's 9 VDC input jack. This mod is easily reversible, unobtrusive, and fairly simple to perform. If you are not already familiar with the power input paths of the MailStation, the [System Information](System-Information#power) page for more details.
 
 This was tested with a single LiPo cell that was nominally 3.7 VDC. Using multiple cells or different voltages may require some tweaking. A LiPo 3.7 V cell works well because this voltage can be fed in to the normal MailStation battery input (just don't try to wire this mod in parallel to any other non-rechargeable cells) through the boost regulator. Most LiPo battery discharge curves end at around 3.0 V while the MailStation will refuse to operate below 3.1 VDC. Using the 9 VDC input jack on the MailStation for charging has the drawback of reducing the maximum charge current, but keeps the installation clean and fully self-contained.
@@ -14,7 +12,9 @@ The parts used here were chosen because I had them on-hand.
 
 * https://www.adafruit.com/product/2465 because I had it laying around. This has built-in boost regulator that is not needed or used for this mod. Can likely get more cost effective charge circuit without a boost regulator. Low voltage cutoff would be a nice safety to have. However, the MailStation does a good job of this already. This specific board needed a modification to reduce the maximum charge current of the LiPo cell to 250 mA. The following resistor can be changed to change the charge current:
 
-    **Photo here**
+    [[[/images/Adafruit-LiPo-charger-mod.jpg|width=400px]]](https://raw.githubusercontent.com/wiki/kbembedded/mailstation/images/Adafruit-LiPo-charger-mod.jpg)
+
+    _(Image Copyright Adafruit)_
 
     It was replaced with a 4k75 ohm resistor for slightly under 250 mA charging. The maximum charge current of this charge controller is determined by the value of the resistor:
     ```
@@ -32,15 +32,21 @@ Ground can be connected to the end of the barrel jack (which is center pin negat
 
 Power input to charger is soldered to the cathode of D310 which can provide ~5.2 VDC @ 500 mA (see notes below). This wire was then run around the edge of the case to avoid the battery compartment.
 
+[[[/images/ms-mod-battery-input0.JPG|width=400px]]](https://raw.githubusercontent.com/wiki/kbembedded/mailstation/images/ms-mod-battery-input0.JPG) [[[/images/ms-mod-battery-input1.JPG|width=400px]]](https://raw.githubusercontent.com/wiki/kbembedded/mailstation/images/ms-mod-battery-input1.JPG)
+
 Solder the JST connector leads to the charger. This JST connector is going to plug in to where the batteries normally do in the MailStation. Because of this, be sure to check polarity and either swap pins or solder the leads to the charger for the correct polarity. Getting this backward may damage the MailStation! On the charger used here, ground is soldered to `G` or `GND` while power is soldered to `Vs` (written as `Vsh` on the bottom of the PCB). Specifically, this is the "shared output" of this charger. Meaning when on battery power only, `Vs` outputs battery voltage. However if external input is provided to the charger, then the charger voltage is output here (see notes below).
 
 Solder power and ground input to the charger. Ground would be soldered to `G` or `GND` (whichever the output power above was not wired to), and power input would be soldered to the `USB` connection. Do not connect to the `5V` pin as this is boosted 5 VDC out from the charger!
+
+[[[/images/ms-mod-battery-charger.JPG|width=400px]]](https://raw.githubusercontent.com/wiki/kbembedded/mailstation/images/ms-mod-battery-charger.JPG)
 
 I recommend desoldering the `PWR` LED. This would be always on so long as the battery is connected or external power input is connected. Removing this saves a 5 mA constant draw on the battery.
 
 At this point, I would recommend putting electrical tape on the bottom of the charger PCB to reduce the risk of shorts. Be sure to cut any wires sticking out to reduce the chances of the leads piercing the tape. I placed the charger PCB at the very bottom of the unit near the keyboard ribbon. Snaking the output JST connector under the keyboard ribbon and connecting it to the MailStation battery input. The battery itself was tucked in the corner behind the speaker (on my unit the speaker was previously removed) and the connector also snaked under the keyboard ribbon cable. While not necessary, I would suggest securing the charger PCB and battery in place.
 
 The charger PCB location and orientation was chosen based on available room and visibility of the status indicator LEDs.
+
+[[[/images/ms-mod-battery-whole.JPG|width=400px]]](https://raw.githubusercontent.com/wiki/kbembedded/mailstation/images/ms-mod-battery-whole.JPG)
 
 ### Installation Notes
 * D310, as far as I can tell, should be correct in every design. If you are unsure, or somehow do not have a D310 component, checking this with a voltmeter is the way to go. You need to trace the 9 VDC power input path, through its regulator, and hopefully to a large diode immediately after it. D310 in this use case has been observed in a DET-1, but also the Mivo250 schematic (Need to link to this) also uses this part. Because of this, it is likely that from the first production units, at least through Mivo250 units, have this diode and can be tapped in to for this purpose.
@@ -56,5 +62,8 @@ The charger PCB location and orientation was chosen based on available room and 
 
 
 # Parallel Port Power Injection
+**This is still in theory/testing phase**
+
 Need to find max output on boost regulator.
+
 WiFiStation's ESP8266 should not draw more than 170 mA peak during wifi stuff, so this should be plenty safe at 5 V input.
